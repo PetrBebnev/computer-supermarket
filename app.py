@@ -532,9 +532,17 @@ def admin_change_status(order_id):
 
 # ==================== ЗАПУСК ====================
 
-if __name__ == '__main__':
+def init_database():
+    os.makedirs(app.instance_path, exist_ok=True)
     with app.app_context():
         db.create_all()
-        if User.query.count() == 0:
-            print('⚠️  База пуста. Запустите: python seed.py')
-    app.run(debug=True, host='0.0.0.0', port=5001)
+        from auto_seed import seed_if_empty
+        seed_if_empty()
+
+
+# Вызывается и при `python app.py`, и при `gunicorn app:app`
+init_database()
+
+if __name__ == '__main__':
+    port = int(os.environ.get('PORT', 5001))
+    app.run(debug=True, host='0.0.0.0', port=port)
