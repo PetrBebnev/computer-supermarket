@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Корзина</h1>
+
+{% if items %}
+<table>
+    <tr><th>Товар</th><th>Цена</th><th>Кол-во</th><th>Сумма</th><th></th></tr>
+    {% for it in items %}
+    <tr>
+        <td>{{ it.product.name }}</td>
+        <td>{{ '{:,.0f}'.format(it.product.price).replace(',', ' ') }} ₽</td>
+        <td>
+            <form method="post" action="{{ url_for('cart_update') }}" style="display:inline;">
+                <input type="hidden" name="item_id" value="{{ it.id }}">
+                <input type="number" name="quantity" value="{{ it.quantity }}" min="1" style="width:60px;">
+                <button type="submit" style="padding:5px 10px;">OK</button>
+            </form>
+        </td>
+        <td>{{ '{:,.0f}'.format(it.product.price * it.quantity).replace(',', ' ') }} ₽</td>
+        <td>
+            <form method="post" action="{{ url_for('cart_remove') }}">
+                <input type="hidden" name="item_id" value="{{ it.id }}">
+                <button type="submit" style="background:#c62828;">✕</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+    <tr>
+        <td colspan="3"><strong>Итого:</strong></td>
+        <td colspan="2"><strong>{{ '{:,.0f}'.format(total).replace(',', ' ') }} ₽</strong></td>
+    </tr>
+</table>
+
+{% if current_user.is_authenticated %}
+    <form method="post" action="{{ url_for('create_order') }}" style="max-width:500px;">
+        <div class="form-group">
+            <label>Адрес доставки</label>
+            <input type="text" name="address" required placeholder="г. Москва, ул. ...">
+        </div>
+        <button type="submit">Оформить заказ</button>
+    </form>
+{% else %}
+    <p><a href="{{ url_for('login') }}">Войдите</a>, чтобы оформить заказ.</p>
+{% endif %}
+
+{% else %}
+<p>Корзина пуста.</p>
+{% endif %}
+{% endblock %}

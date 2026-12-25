@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ product.name }}</h1>
+<p><strong>Бренд:</strong> {{ product.brand or '—' }}</p>
+<p><strong>Категория:</strong> {{ product.category.name }}</p>
+<p><strong>Цена:</strong> <span class="price">{{ '{:,.0f}'.format(product.price).replace(',', ' ') }} ₽</span></p>
+<p><strong>Наличие:</strong>
+    {% if product.stock > 0 %}{{ product.stock }} шт.{% else %}Нет в наличии{% endif %}
+</p>
+
+{% if product.specs_dict %}
+<h3>Характеристики</h3>
+<ul>
+    {% for k, v in product.specs_dict.items() %}
+        <li><strong>{{ k }}:</strong> {{ v }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+<form method="post" action="{{ url_for('cart_add') }}" style="margin-top:20px;">
+    <input type="hidden" name="product_id" value="{{ product.id }}">
+    <div class="form-group">
+        <label>Количество</label>
+        <input type="number" name="quantity" value="1" min="1" style="width:80px;">
+    </div>
+    <button type="submit">Добавить в корзину</button>
+</form>
+{% endblock %}

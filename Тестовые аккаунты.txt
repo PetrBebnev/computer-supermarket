@@ -1,0 +1,4 @@
+Email	Пароль	Роль
+admin@test.local	admin123	admin
+user1@test.local	user123	user
+user2@test.local	user123	user

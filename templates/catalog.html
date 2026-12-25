@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Каталог комплектующих</h1>
+
+<div class="categories-list">
+    <a class="category-tag" href="{{ url_for('catalog') }}">Все</a>
+    {% for cat in categories %}
+        <a class="category-tag" href="{{ url_for('catalog', category=cat.slug) }}">{{ cat.name }}</a>
+    {% endfor %}
+</div>
+
+<form class="filters" method="get">
+    {% if current_category %}<input type="hidden" name="category" value="{{ current_category }}">{% endif %}
+    <div class="form-group">
+        <label>Поиск</label>
+        <input type="text" name="search" value="{{ search }}" placeholder="Название...">
+    </div>
+    <div class="form-group">
+        <label>Бренд</label>
+        <select name="brand">
+            <option value="">— все —</option>
+            {% for b in brands %}
+                <option value="{{ b }}" {% if current_brand == b %}selected{% endif %}>{{ b }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Цена от</label>
+        <input type="number" name="price_min" value="{{ price_min }}" min="0">
+    </div>
+    <div class="form-group">
+        <label>Цена до</label>
+        <input type="number" name="price_max" value="{{ price_max }}" min="0">
+    </div>
+    <button type="submit">Применить</button>
+</form>
+
+{% if products %}
+<div class="products-grid">
+    {% for p in products %}
+        <div class="product-card">
+            <h3>{{ p.name }}</h3>
+            <div class="stock">{{ p.brand }}</div>
+            <div class="price">{{ '{:,.0f}'.format(p.price).replace(',', ' ') }} ₽</div>
+            <div class="stock {% if p.stock == 0 %}out{% endif %}">
+                {% if p.stock > 0 %}В наличии: {{ p.stock }}{% else %}Нет в наличии{% endif %}
+            </div>
+            <a class="btn" href="{{ url_for('product_detail', product_id=p.id) }}">Подробнее</a>
+        </div>
+    {% endfor %}
+</div>
+
+{% if pagination.pages > 1 %}
+<div style="margin-top:20px; text-align:center;">
+    {% for page_num in pagination.iter_pages() %}
+        {% if page_num %}
+            {% if page_num == pagination.page %}
+                <strong style="padding:5px 10px; background:#1a1a2e; color:#fff; border-radius:4px;">{{ page_num }}</strong>
+            {% else %}
+                <a href="{{ url_for('catalog', page=page_num, category=current_category, brand=current_brand, price_min=price_min, price_max=price_max, search=search) }}" style="padding:5px 10px;">{{ page_num }}</a>
+            {% endif %}
+        {% else %}…{% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+
+{% else %}
+<p>Ничего не найдено.</p>
+{% endif %}
+{% endblock %}

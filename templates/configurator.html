@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Конфигуратор ПК</h1>
+<p>Выберите комплектующие. Система проверит совместимость автоматически.</p>
+
+{% for cat in categories %}
+<div class="configurator-step">
+    <h3>{{ cat.name }}</h3>
+    <select name="cat_{{ cat.slug }}" onchange="checkCompat()">
+        <option value="">— не выбрано —</option>
+        {% for p in products_by_cat[cat.slug] %}
+            <option value="{{ p.id }}">
+                {{ p.name }} — {{ '{:,.0f}'.format(p.price).replace(',', ' ') }} ₽
+                {% if p.stock == 0 %}(нет в наличии){% endif %}
+            </option>
+        {% endfor %}
+    </select>
+</div>
+{% endfor %}
+
+<div id="compat-status"></div>
+<div id="total-price" style="font-size:1.3em; font-weight:bold; margin:15px 0;"></div>
+
+<form method="post" action="{{ url_for('save_build') }}">
+    <div class="form-group">
+        <label>Название сборки</label>
+        <input type="text" name="name" required placeholder="Например: Игровая сборка">
+    </div>
+    <button type="submit">Сохранить сборку</button>
+</form>
+
+<script>
+async function checkCompat() {
+    const selections = {};
+    document.querySelectorAll('select[name^="cat_"]').forEach(sel => {
+        if (sel.value) {
+            selections[sel.name.replace('cat_', '')] = parseInt(sel.value);
+        }
+    });
+    const res = await fetch('/api/compatibility-check', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({selections})
+    });
+    const data = await res.json();
+    const statusEl = document.getElementById('compat-status');
+    if (data.compatible) {
+        statusEl.className = 'compat-ok';
+        statusEl.textContent = '✓ Комплектующие совместимы';
+    } else {
+        statusEl.className = 'compat-error';
+        statusEl.textContent = '✗ Ошибки: ' + data.errors.join('; ');
+    }
+    document.getElementById('total-price').textContent =
+        'Итого: ' + data.total_price.toLocaleString('ru-RU') + ' ₽';
+}
+</script>
+{% endblock %}

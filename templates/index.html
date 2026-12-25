@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Компьютерный супермаркет</h1>
+<p>Выберите комплектующие или соберите готовую систему.</p>
+
+<h2>Категории</h2>
+<div class="categories-list">
+    {% for cat in categories %}
+        <a class="category-tag" href="{{ url_for('catalog', category=cat.slug) }}">{{ cat.name }}</a>
+    {% endfor %}
+</div>
+
+<h2>Популярные товары</h2>
+<div class="products-grid">
+    {% for p in popular %}
+        <div class="product-card">
+            <h3>{{ p.name }}</h3>
+            <div class="price">{{ '{:,.0f}'.format(p.price).replace(',', ' ') }} ₽</div>
+            <div class="stock {% if p.stock == 0 %}out{% endif %}">
+                {% if p.stock > 0 %}В наличии: {{ p.stock }} шт.{% else %}Нет в наличии{% endif %}
+            </div>
+            <a class="btn" href="{{ url_for('product_detail', product_id=p.id) }}">Подробнее</a>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

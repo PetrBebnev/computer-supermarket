@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Личный кабинет</h1>
+<p><strong>Email:</strong> {{ current_user.email }}</p>
+<p><strong>Имя:</strong> {{ current_user.full_name or '—' }}</p>
+<p><strong>Телефон:</strong> {{ current_user.phone or '—' }}</p>
+<p><strong>Роль:</strong> {{ current_user.role }}</p>
+
+<h2>Мои заказы</h2>
+{% if orders %}
+<table>
+    <tr><th>#</th><th>Дата</th><th>Статус</th><th>Сумма</th><th>Состав</th></tr>
+    {% for o in orders %}
+        <tr>
+            <td>{{ o.id }}</td>
+            <td>{{ o.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+            <td>{{ o.status }}</td>
+            <td>{{ '{:,.0f}'.format(o.total_price).replace(',', ' ') }} ₽</td>
+            <td>
+                {% for it in o.items %}
+                    {{ it.product.name }} × {{ it.quantity }}<br>
+                {% endfor %}
+            </td>
+        </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>Заказов пока нет.</p>
+{% endif %}
+
+<h2>Мои сборки</h2>
+{% if builds %}
+<table>
+    <tr><th>Название</th><th>Дата</th><th>Сумма</th><th>Комплектующие</th></tr>
+    {% for b in builds %}
+        <tr>
+            <td>{{ b.name }}</td>
+            <td>{{ b.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+            <td>{{ '{:,.0f}'.format(b.total_price).replace(',', ' ') }} ₽</td>
+            <td>
+                {% for it in b.items %}{{ it.product.name }}<br>{% endfor %}
+            </td>
+        </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>Сборок пока нет.</p>
+{% endif %}
+{% endblock %}
